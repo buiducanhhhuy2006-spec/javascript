@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Thư viện ảnh tương tác - Truy cập được</title>
+<style>
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 0 20px;
+    background: #f7f7f7;
+    color: #222;
+  }
+  h1 {
+    font-size: 1.5em;
+    margin-bottom: 4px;
+  }
+  h2 {
+    font-size: 1.1em;
+    margin-top: 28px;
+    color: #333;
+  }
+  p.instructions {
+    color: #555;
+    margin-top: 0;
+  }
+
+  /* Vùng xem trước */
+  #preview {
+    width: 100%;
+    height: 260px;
+    border: 2px dashed #999;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    font-size: 1.1em;
+    padding: 20px;
+    box-sizing: border-box;
+    background-color: #ccc;
+  }
+
+  /* Dãy ảnh thu nhỏ */
+  .thumbs {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .thumb {
+    width: 140px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .thumb:hover,
+  .thumb:focus {
+    border-color: #3a7afe;
+    transform: scale(1.03);
+    outline: 3px solid #3a7afe; /* rõ ràng khi điều hướng bằng bàn phím */
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+  <h1>Thư viện ảnh tương tác</h1>
+  <p class="instructions">
+    Di chuột qua (hoặc dùng phím Tab để chuyển tới) một trong các ảnh bên dưới
+    để xem ảnh đó hiển thị lớn ở khung phía trên.
+  </p>
+
+  <!-- Khung xem trước: id="preview" là phần tử mà hàm update()/undo() sẽ thay đổi -->
+  <div id="preview">Di chuột qua một hình ảnh bên dưới để hiển thị ở đây.</div>
+
+  <h2>Sáu bức ảnh</h2>
+  <div class="thumbs">
+
+    <img class="thumb"
+         src="https://picsum.photos/id/1015/300/200"
+         alt="Núi và sông"
+         onmouseover="update(this)"
+         onmouseout="undo()"
+         onfocus="update(this)"
+         onblur="undo()">
+
+    <img class="thumb"
+         src="https://picsum.photos/id/1025/300/200"
+         alt="Chó con"
+         onmouseover="update(this)"
+         onmouseout="undo()"
+         onfocus="update(this)"
+         onblur="undo()">
+
+    <img class="thumb"
+         src="https://picsum.photos/id/1039/300/200"
+         alt="Hồ nước và núi tuyết"
+         onmouseover="update(this)"
+         onmouseout="undo()"
+         onfocus="update(this)"
+         onblur="undo()">
+
+    <img class="thumb"
+         src="https://picsum.photos/id/1043/300/200"
+         alt="Ruộng bậc thang"
+         onmouseover="update(this)"
+         onmouseout="undo()"
+         onfocus="update(this)"
+         onblur="undo()">
+
+    <img class="thumb"
+         src="https://picsum.photos/id/1050/300/200"
+         alt="Con đường trong rừng"
+         onmouseover="update(this)"
+         onmouseout="undo()"
+         onfocus="update(this)"
+         onblur="undo()">
+
+    <img class="thumb"
+         src="https://picsum.photos/id/1069/300/200"
+         alt="Bãi biển lúc hoàng hôn"
+         onmouseover="update(this)"
+         onmouseout="undo()"
+         onfocus="update(this)"
+         onblur="undo()">
+
+  </div>
+
+<script>
+  // Văn bản gốc, dùng lại trong hàm undo()
+  var originalText = "Di chuột qua một hình ảnh bên dưới để hiển thị ở đây.";
+
+  // Được gọi khi chuột di vào (mouseover) HOẶC khi ảnh nhận tiêu điểm bàn phím (focus).
+  // previewPic là chính phần tử <img> đang được trỏ tới (truyền vào bằng "this").
+  function update(previewPic) {
+    console.log("update() được gọi");
+    console.log("alt:", previewPic.alt);
+    console.log("src:", previewPic.src);
+
+    var previewDiv = document.getElementById("preview");
+    previewDiv.textContent = previewPic.alt;
+    previewDiv.style.backgroundImage = "url('" + previewPic.src + "')";
+  }
+
+  // Được gọi khi chuột rời khỏi (mouseout) HOẶC khi ảnh mất tiêu điểm (blur).
+  function undo() {
+    var previewDiv = document.getElementById("preview");
+    previewDiv.style.backgroundImage = "url('')";
+    previewDiv.textContent = originalText;
+  }
+
+  // Được gọi tự động khi trang tải xong (onload).
+  // Thêm thuộc tính tabindex cho từng ảnh để có thể điều hướng bằng phím Tab.
+  function addTabIndex() {
+    console.log("addTabIndex() được gọi - trang đã tải xong");
+
+    var images = document.querySelectorAll(".thumb");
+    for (var i = 0; i < images.length; i++) {
+      images[i].setAttribute("tabindex", i + 1);
+      console.log("Đã thêm tabindex=" + (i + 1) + " cho ảnh:", images[i].alt);
+    }
+  }
+
+  window.onload = addTabIndex;
+</script>
+
+</body>
+</html>
